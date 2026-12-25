@@ -6,6 +6,12 @@ class Job {
     this.title = '',
     this.company = '',
     this.description = '',
+    this.responsibilities = '',
+    this.qualifications = '',
+    this.education = '',
+    this.experience = '',
+    this.deadline = '',
+    this.howToApply = '',
     this.benefits = '',
     this.location = '',
     this.jobType,
@@ -22,6 +28,12 @@ class Job {
   final String title;
   final String company;
   final String description;
+  final String responsibilities;
+  final String qualifications;
+  final String education;
+  final String experience;
+  final String deadline;
+  final String howToApply;
   final String benefits;
   final String location;
   final JobType? jobType;
@@ -37,6 +49,12 @@ class Job {
     title: json['title'] ?? '',
     company: json['company'] ?? '',
     description: json['description'] ?? '',
+    responsibilities: json['responsibilities'] ?? '',
+    qualifications: json['qualifications'] ?? '',
+    education: json['education'] ?? '',
+    experience: json['experience'] ?? '',
+    deadline: json['deadline'] ?? '',
+    howToApply: json['howToApply'] ?? '',
     benefits: json['benefits'] ?? '',
     location: json['location'] ?? '',
     jobType: JobType.fromValue(json['jobType']),
@@ -52,6 +70,12 @@ class Job {
     'title': title,
     'company': company,
     'description': description,
+    'responsibilities': responsibilities,
+    'qualifications': qualifications,
+    'education': education,
+    'experience': experience,
+    'deadline': deadline,
+    'howToApply': howToApply,
     'benefits': benefits,
     'location': location,
     'jobType': jobType?.value,

@@ -10,6 +10,7 @@ import '../widgets/choice_chips.dart';
 import '../widgets/page_body.dart';
 import '../widgets/section_card.dart';
 import '../widgets/skills_field.dart';
+import '../widgets/tutorials_card.dart';
 
 /// Used to review an extracted draft, fill in a job by hand and edit a saved job.
 class JobFormScreen extends StatefulWidget {
@@ -27,6 +28,16 @@ class _JobFormScreenState extends State<JobFormScreen> {
   late final _title = TextEditingController(text: widget.job.title);
   late final _company = TextEditingController(text: widget.job.company);
   late final _description = TextEditingController(text: widget.job.description);
+  late final _responsibilities = TextEditingController(
+    text: widget.job.responsibilities,
+  );
+  late final _qualifications = TextEditingController(
+    text: widget.job.qualifications,
+  );
+  late final _education = TextEditingController(text: widget.job.education);
+  late final _experience = TextEditingController(text: widget.job.experience);
+  late final _deadline = TextEditingController(text: widget.job.deadline);
+  late final _howToApply = TextEditingController(text: widget.job.howToApply);
   late final _benefits = TextEditingController(text: widget.job.benefits);
   late final _location = TextEditingController(text: widget.job.location);
   late final _jobLink = TextEditingController(text: widget.job.jobLink);
@@ -48,6 +59,12 @@ class _JobFormScreenState extends State<JobFormScreen> {
       _title,
       _company,
       _description,
+      _responsibilities,
+      _qualifications,
+      _education,
+      _experience,
+      _deadline,
+      _howToApply,
       _benefits,
       _location,
       _jobLink,
@@ -65,6 +82,12 @@ class _JobFormScreenState extends State<JobFormScreen> {
     title: _title.text.trim(),
     company: _company.text.trim(),
     description: _description.text.trim(),
+    responsibilities: _responsibilities.text.trim(),
+    qualifications: _qualifications.text.trim(),
+    education: _education.text.trim(),
+    experience: _experience.text.trim(),
+    deadline: _deadline.text.trim(),
+    howToApply: _howToApply.text.trim(),
     benefits: _benefits.text.trim(),
     location: _location.text.trim(),
     jobType: _jobType,
@@ -156,6 +179,8 @@ class _JobFormScreenState extends State<JobFormScreen> {
               children: [
                 // A saved job is mostly opened to update its progress
                 if (_isSaved) progress,
+                if (_isSaved && widget.job.skills.isNotEmpty)
+                  TutorialsCard(jobs: widget.jobs, jobId: widget.job.id!),
                 SectionCard(
                   icon: Icons.work_outline,
                   title: 'Role',
@@ -168,6 +193,25 @@ class _JobFormScreenState extends State<JobFormScreen> {
                       validator: validate.required,
                       multiline: true,
                     ),
+                    _field(
+                      _responsibilities,
+                      'Responsibilities',
+                      multiline: true,
+                    ),
+                  ],
+                ),
+                SectionCard(
+                  icon: Icons.school_outlined,
+                  title: 'Requirements',
+                  children: [
+                    _field(_education, 'Education', multiline: true),
+                    _field(_experience, 'Experience', multiline: true),
+                    _field(
+                      _qualifications,
+                      'Other qualifications',
+                      multiline: true,
+                    ),
+                    SkillsField(skills: _skills, input: _newSkill),
                   ],
                 ),
                 SectionCard(
@@ -184,14 +228,11 @@ class _JobFormScreenState extends State<JobFormScreen> {
                   ],
                 ),
                 SectionCard(
-                  icon: Icons.bolt_outlined,
-                  title: 'Skills',
-                  children: [SkillsField(skills: _skills, input: _newSkill)],
-                ),
-                SectionCard(
-                  icon: Icons.link,
-                  title: 'Links',
+                  icon: Icons.send_outlined,
+                  title: 'Applying',
                   children: [
+                    _field(_deadline, 'Deadline'),
+                    _field(_howToApply, 'How to apply', multiline: true),
                     _field(
                       _jobLink,
                       'Job link',

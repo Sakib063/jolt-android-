@@ -44,12 +44,36 @@ void main() {
           'company': 'Acme',
           'description': 'Build APIs',
           'benefits': '40k ৳',
+          'education': 'BSc in CSE',
+          'deadline': '10 January',
           'location': 'Dhaka',
           'jobType': 3,
           'jobLink': null,
           'additionalLink': null,
           'skills': ['React', '.NET'],
         },
+      ),
+      'GET /api/jobs/1/tutorials' => (
+        200,
+        [
+          {
+            'skill': 'React',
+            'searchUrl': 'https://www.youtube.com/results?search_query=React',
+            'videos': [
+              {
+                'title': 'React course',
+                'channel': 'Code TV',
+                'thumbnail': 'https://i.ytimg.com/vi/1/mqdefault.jpg',
+                'url': 'https://www.youtube.com/watch?v=1',
+              },
+            ],
+          },
+          {
+            'skill': 'SQL',
+            'searchUrl': 'https://www.youtube.com/results?search_query=SQL',
+            'videos': [],
+          },
+        ],
       ),
       'POST /api/jobs' => (201, <String, dynamic>{}),
       'PATCH /api/jobs/1' => (200, <String, dynamic>{}),
@@ -112,6 +136,8 @@ void main() {
 
     expect(saved.single['title'], 'Senior Dev');
     expect(saved.single['jobType'], 3);
+    expect(saved.single['education'], 'BSc in CSE');
+    expect(saved.single['deadline'], '10 January');
     expect(saved.single['skills'], ['React', '.NET', 'SQL']);
     expect(find.text('Senior Dev'), findsOneWidget);
     expect(find.text('Dhaka · Hybrid'), findsOneWidget);
@@ -145,6 +171,26 @@ void main() {
     await tap(tester, 'Save');
     expect(saved.single['jobLink'], 'https://acme.com');
     expect(saved.single['status'], 1);
+  });
+
+  testWidgets('a saved job suggests videos for each skill', (tester) async {
+    saved.add({
+      '_id': '1',
+      'title': 'Dev',
+      'company': 'Acme',
+      'description': 'Build',
+      'skills': ['React', 'SQL'],
+      'status': 1,
+    });
+    await start(tester);
+    await tap(tester, 'Dev');
+    expect(find.text('React course'), findsOneWidget);
+
+    // A search link is offered when there are no videos
+    await tester.tap(find.widgetWithText(ChoiceChip, 'SQL'));
+    await tester.pumpAndSettle();
+    expect(find.text('React course'), findsNothing);
+    expect(find.text('Find SQL tutorials on YouTube'), findsOneWidget);
   });
 
   testWidgets('profile can be viewed and updated', (tester) async {

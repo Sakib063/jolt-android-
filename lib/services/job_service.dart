@@ -1,5 +1,6 @@
 import '../models/job.dart';
 import '../models/job_enums.dart';
+import '../models/tutorial.dart';
 import 'api_client.dart';
 
 class JobService {
@@ -15,6 +16,11 @@ class JobService {
   /// Returns an unsaved draft for the user to review.
   Future<Job> extract(String post) async =>
       Job.fromJson(await _api.send('POST', '/jobs/extract', {'text': post}));
+
+  Future<List<SkillTutorials>> tutorials(String id) async {
+    final data = await _api.send('GET', '/jobs/$id/tutorials') as List;
+    return [for (final item in data) SkillTutorials.fromJson(item)];
+  }
 
   Future<void> save(Job job) => job.id == null
       ? _api.send('POST', '/jobs', job.toJson())
