@@ -1,0 +1,23 @@
+import '../models/job.dart';
+import 'api_client.dart';
+
+class JobService {
+  const JobService(this._api);
+
+  final ApiClient _api;
+
+  Future<List<Job>> list() async {
+    final data = await _api.send('GET', '/jobs') as List;
+    return [for (final job in data) Job.fromJson(job)];
+  }
+
+  /// Returns an unsaved draft for the user to review.
+  Future<Job> extract(String post) async =>
+      Job.fromJson(await _api.send('POST', '/jobs/extract', {'text': post}));
+
+  Future<void> save(Job job) => job.id == null
+      ? _api.send('POST', '/jobs', job.toJson())
+      : _api.send('PATCH', '/jobs/${job.id}', job.toJson());
+
+  Future<void> delete(String id) => _api.send('DELETE', '/jobs/$id');
+}

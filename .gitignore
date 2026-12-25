@@ -1,0 +1,36 @@
+# Flutter, Dart and build output
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+app.*.symbols
+app.*.map.json
+
+# Android (android/.gitignore covers Gradle files and local.properties)
+/android/app/debug
+/android/app/profile
+/android/app/release
+*.apk
+*.aab
+
+# Signing keys and secrets
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+
+# IDE, OS and tool files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+.claude/
+
+# Logs
+*.log
