@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/job.dart';
 import '../services/job_service.dart';
 import '../utils/show_error.dart';
+import '../widgets/page_body.dart';
 import 'job_form_screen.dart';
 
 /// Paste a whole post to have its details extracted, or skip to an empty form.
@@ -47,45 +49,77 @@ class _AddJobScreenState extends State<AddJobScreen> {
     if (saved == true && mounted) Navigator.pop(context, true);
   }
 
+  Future<void> _pasteFromClipboard() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (data?.text case final text?) _post.text = text;
+    } catch (_) {
+      if (mounted) showError(context, 'Could not read the clipboard');
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Add job')),
     body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          spacing: 12,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _post,
-                enabled: !_busy,
-                expands: true,
-                maxLines: null,
-                // The backend's limit
-                maxLength: 20000,
-                textAlignVertical: TextAlignVertical.top,
-                decoration: const InputDecoration(
-                  hintText: 'Paste the whole job post here',
-                  border: OutlineInputBorder(),
+      child: PageBody(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: ValueListenableBuilder(
+            valueListenable: _post,
+            builder: (context, post, _) => Column(
+              spacing: 12,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Paste the whole post. You can check and change '
+                  'every detail before saving.',
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
-              ),
+                Expanded(child: _postBox(context, post.text.isEmpty)),
+                FilledButton(
+                  onPressed: _busy || post.text.trim().isEmpty
+                      ? null
+                      : _extract,
+                  child: Text(_busy ? 'Reading the post…' : 'Extract details'),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : () => _review(const Job()),
+                  child: const Text('Fill in manually'),
+                ),
+              ],
             ),
-            ValueListenableBuilder(
-              valueListenable: _post,
-              builder: (_, post, _) => FilledButton(
-                onPressed: _busy || post.text.trim().isEmpty ? null : _extract,
-                child: Text(_busy ? 'Reading the post…' : 'Extract details'),
-              ),
-            ),
-            OutlinedButton(
-              onPressed: _busy ? null : () => _review(const Job()),
-              child: const Text('Fill in manually'),
-            ),
-          ],
+          ),
         ),
       ),
     ),
+  );
+
+  Widget _postBox(BuildContext context, bool isEmpty) => Stack(
+    children: [
+      TextField(
+        controller: _post,
+        enabled: !_busy,
+        expands: true,
+        maxLines: null,
+        // The backend's limit
+        inputFormatters: [LengthLimitingTextInputFormatter(20000)],
+        textAlignVertical: TextAlignVertical.top,
+        decoration: InputDecoration(
+          hintText: 'Job post from Facebook, LinkedIn or anywhere else',
+          hintMaxLines: 2,
+          fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+          contentPadding: const EdgeInsets.all(16),
+        ),
+      ),
+      if (isEmpty)
+        Center(
+          child: TextButton.icon(
+            icon: const Icon(Icons.content_paste),
+            label: const Text('Paste from clipboard'),
+            onPressed: _pasteFromClipboard,
+          ),
+        ),
+    ],
   );
 }

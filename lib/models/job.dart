@@ -14,6 +14,7 @@ class Job {
     this.skills = const [],
     this.notes = '',
     this.status = JobStatus.pending,
+    this.createdAt,
   });
 
   /// Null until the job is saved.
@@ -29,6 +30,7 @@ class Job {
   final List<String> skills;
   final String notes;
   final JobStatus status;
+  final DateTime? createdAt;
 
   factory Job.fromJson(Map<String, dynamic> json) => Job(
     id: json['_id'],
@@ -43,6 +45,7 @@ class Job {
     skills: List<String>.from(json['skills'] ?? const []),
     notes: json['notes'] ?? '',
     status: JobStatus.fromValue(json['status']),
+    createdAt: DateTime.tryParse(json['createdAt'] ?? '')?.toLocal(),
   );
 
   Map<String, dynamic> toJson() => {

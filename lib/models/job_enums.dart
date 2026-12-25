@@ -14,6 +14,26 @@ enum JobStatus {
 
   static JobStatus fromValue(int? value) =>
       values.firstWhere((s) => s.value == value, orElse: () => pending);
+
+  JobStage get stage => switch (this) {
+    pending => JobStage.pending,
+    rejected => JobStage.rejected,
+    _ => JobStage.interviews,
+  };
+
+  /// The round that follows, or null when there is none.
+  JobStatus? get next =>
+      this == roundFour || this == rejected ? null : values[index + 1];
+}
+
+/// Statuses grouped for the job list, in the order they are shown.
+enum JobStage {
+  interviews('Interviews'),
+  pending('Pending'),
+  rejected('Rejected');
+
+  const JobStage(this.label);
+  final String label;
 }
 
 enum JobType {

@@ -8,6 +8,7 @@ import 'package:job_tracker/main.dart';
 import 'package:job_tracker/services/api_client.dart';
 import 'package:job_tracker/services/auth_service.dart';
 import 'package:job_tracker/services/job_service.dart';
+import 'package:job_tracker/services/profile_service.dart';
 import 'package:job_tracker/services/token_store.dart';
 
 class FakeTokenStore implements TokenStore {
@@ -23,11 +24,18 @@ class FakeTokenStore implements TokenStore {
 
 void main() {
   final saved = <Map<String, dynamic>>[];
+  final user = <String, dynamic>{};
+  Map<String, dynamic>? profileChange;
   int listStatus = 200;
 
   Future<http.Response> backend(http.Request request) async {
     final path = '${request.method} ${request.url.path}';
+    if (path == 'PATCH /api/users/me') {
+      profileChange = jsonDecode(request.body);
+      user.addAll(profileChange!);
+    }
     final (status, body) = switch (path) {
+      'GET /api/users/me' || 'PATCH /api/users/me' => (200, user),
       'GET /api/jobs' => (listStatus, saved),
       'POST /api/jobs/extract' => (
         200,
@@ -44,8 +52,12 @@ void main() {
         },
       ),
       'POST /api/jobs' => (201, <String, dynamic>{}),
+      'PATCH /api/jobs/1' => (200, <String, dynamic>{}),
       _ => (404, {'message': 'Route not found'}),
     };
+    if (path == 'PATCH /api/jobs/1') {
+      saved.single.addAll(jsonDecode(request.body));
+    }
     if (path == 'POST /api/jobs') {
       saved.add({'_id': '1', ...jsonDecode(request.body)});
     }
@@ -56,17 +68,25 @@ void main() {
     final api = ApiClient(MockClient(backend));
     final auth = AuthService(api, FakeTokenStore(token));
     await auth.restore();
-    await tester.pumpWidget(JobTrackerApp(auth: auth, jobs: JobService(api)));
+    await tester.pumpWidget(
+      JobTrackerApp(
+        auth: auth,
+        jobs: JobService(api),
+        profile: ProfileService(api),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
   Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
 
   setUp(() {
     saved.clear();
+    user.addAll({'name': 'Rafi', 'phone': '017', 'email': 'rafi@example.com'});
     listStatus = 200;
   });
 
@@ -84,13 +104,25 @@ void main() {
       find.widgetWithText(TextFormField, 'Dev'),
       'Senior Dev',
     );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Add a skill'),
+      'SQL',
+    );
     await tap(tester, 'Save');
 
     expect(saved.single['title'], 'Senior Dev');
     expect(saved.single['jobType'], 3);
-    expect(saved.single['skills'], ['React', '.NET']);
+    expect(saved.single['skills'], ['React', '.NET', 'SQL']);
     expect(find.text('Senior Dev'), findsOneWidget);
-    expect(find.text('Acme · Dhaka · Hybrid'), findsOneWidget);
+    expect(find.text('Dhaka · Hybrid'), findsOneWidget);
+
+    await tap(tester, 'Move to Round 1');
+    expect(saved.single['status'], 2);
+    await tap(tester, 'Undo');
+    expect(saved.single['status'], 1);
+
+    await tap(tester, 'Rejected');
+    expect(find.text('Senior Dev'), findsNothing);
   });
 
   testWidgets('manual form checks required fields and links', (tester) async {
@@ -113,6 +145,38 @@ void main() {
     await tap(tester, 'Save');
     expect(saved.single['jobLink'], 'https://acme.com');
     expect(saved.single['status'], 1);
+  });
+
+  testWidgets('profile can be viewed and updated', (tester) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('rafi@example.com'), findsOneWidget);
+
+    Future<void> fill(String label, String text) async {
+      await tester.enterText(find.widgetWithText(TextFormField, label), text);
+      await tester.pump();
+    }
+
+    await tap(tester, 'Edit profile');
+    await fill('Phone number', '018');
+    expect(find.text('Current password'), findsNothing);
+    await fill('Email', 'new@example.com');
+    await tap(tester, 'Save');
+    expect(profileChange, isNull);
+
+    await fill('Current password', 'old-password');
+    await tap(tester, 'Save');
+    expect(profileChange, {
+      'name': 'Rafi',
+      'phone': '018',
+      'email': 'new@example.com',
+      'currentPassword': 'old-password',
+    });
+    expect(find.text('new@example.com'), findsOneWidget);
+
+    await tap(tester, 'Log out');
+    expect(find.text('Log in'), findsOneWidget);
   });
 
   testWidgets('an expired login returns to the login screen', (tester) async {

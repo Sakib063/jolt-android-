@@ -1,4 +1,5 @@
 import '../models/job.dart';
+import '../models/job_enums.dart';
 import 'api_client.dart';
 
 class JobService {
@@ -18,6 +19,9 @@ class JobService {
   Future<void> save(Job job) => job.id == null
       ? _api.send('POST', '/jobs', job.toJson())
       : _api.send('PATCH', '/jobs/${job.id}', job.toJson());
+
+  Future<void> setStatus(String id, JobStatus status) =>
+      _api.send('PATCH', '/jobs/$id', {'status': status.value});
 
   Future<void> delete(String id) => _api.send('DELETE', '/jobs/$id');
 }
