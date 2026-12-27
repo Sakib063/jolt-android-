@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:job_tracker/services/auth_service.dart';
 import 'package:job_tracker/services/job_service.dart';
 import 'package:job_tracker/services/profile_service.dart';
 import 'package:job_tracker/services/token_store.dart';
+import 'package:job_tracker/widgets/scan_overlay.dart';
 
 class FakeTokenStore implements TokenStore {
   FakeTokenStore(this.token);
@@ -27,6 +29,7 @@ void main() {
   final user = <String, dynamic>{};
   Map<String, dynamic>? profileChange;
   int listStatus = 200;
+  Completer<void>? extracting;
 
   Future<http.Response> backend(http.Request request) async {
     final path = '${request.method} ${request.url.path}';
@@ -34,6 +37,7 @@ void main() {
       profileChange = jsonDecode(request.body);
       user.addAll(profileChange!);
     }
+    if (path == 'POST /api/jobs/extract') await extracting?.future;
     final (status, body) = switch (path) {
       'GET /api/users/me' || 'PATCH /api/users/me' => (200, user),
       'GET /api/jobs' => (listStatus, saved),
@@ -114,6 +118,24 @@ void main() {
     saved.clear();
     user.addAll({'name': 'Rafi', 'phone': '017', 'email': 'rafi@example.com'});
     listStatus = 200;
+    extracting = null;
+  });
+
+  testWidgets('shows an animation while the post is read', (tester) async {
+    extracting = Completer();
+    await start(tester);
+    await tap(tester, 'Add job');
+    await tester.enterText(find.byType(TextField), 'We are hiring');
+    await tester.pump();
+    await tester.tap(find.text('Extract details'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ScanOverlay), findsOneWidget);
+    expect(find.text('Reading the post…'), findsOneWidget);
+
+    extracting!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(ScanOverlay), findsNothing);
+    expect(find.text('40k ৳'), findsOneWidget);
   });
 
   testWidgets('extracted details can be changed before saving', (tester) async {

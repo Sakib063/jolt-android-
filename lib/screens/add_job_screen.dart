@@ -5,6 +5,7 @@ import '../models/job.dart';
 import '../services/job_service.dart';
 import '../utils/show_error.dart';
 import '../widgets/page_body.dart';
+import '../widgets/scan_overlay.dart';
 import 'job_form_screen.dart';
 
 /// Paste a whole post to have its details extracted, or skip to an empty form.
@@ -29,14 +30,15 @@ class _AddJobScreenState extends State<AddJobScreen> {
 
   Future<void> _extract() async {
     setState(() => _busy = true);
+    Job? draft;
     try {
-      final draft = await widget.jobs.extract(_post.text);
-      if (mounted) await _review(draft);
+      draft = await widget.jobs.extract(_post.text);
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+    if (draft != null && mounted) await _review(draft);
   }
 
   Future<void> _review(Job draft) async {
@@ -81,7 +83,9 @@ class _AddJobScreenState extends State<AddJobScreen> {
                   onPressed: _busy || post.text.trim().isEmpty
                       ? null
                       : _extract,
-                  child: Text(_busy ? 'Reading the post…' : 'Extract details'),
+                  child: _busy
+                      ? const _Reading()
+                      : const Text('Extract details'),
                 ),
                 TextButton(
                   onPressed: _busy ? null : () => _review(const Job()),
@@ -112,6 +116,7 @@ class _AddJobScreenState extends State<AddJobScreen> {
           contentPadding: const EdgeInsets.all(16),
         ),
       ),
+      if (_busy) const Positioned.fill(child: ScanOverlay()),
       if (isEmpty)
         Center(
           child: TextButton.icon(
@@ -120,6 +125,23 @@ class _AddJobScreenState extends State<AddJobScreen> {
             onPressed: _pasteFromClipboard,
           ),
         ),
+    ],
+  );
+}
+
+class _Reading extends StatelessWidget {
+  const _Reading();
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    spacing: 12,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      SizedBox.square(
+        dimension: 18,
+        child: CircularProgressIndicator(strokeWidth: 2.5),
+      ),
+      Text('Reading the post…'),
     ],
   );
 }
