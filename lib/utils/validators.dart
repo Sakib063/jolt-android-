@@ -6,6 +6,9 @@ String? email(String? value) =>
     ? null
     : 'Enter a valid email';
 
+String? optionalEmail(String? value) =>
+    (value ?? '').trim().isEmpty ? null : email(value);
+
 String? newPassword(String? value) => (value ?? '').length < 8
     ? 'Use at least 8 characters'
     : value!.length > 72

@@ -12,6 +12,8 @@ class Job {
     this.experience = '',
     this.deadline = '',
     this.howToApply = '',
+    this.contactEmail = '',
+    this.contactPhone = '',
     this.benefits = '',
     this.location = '',
     this.jobType,
@@ -34,6 +36,8 @@ class Job {
   final String experience;
   final String deadline;
   final String howToApply;
+  final String contactEmail;
+  final String contactPhone;
   final String benefits;
   final String location;
   final JobType? jobType;
@@ -55,6 +59,8 @@ class Job {
     experience: json['experience'] ?? '',
     deadline: json['deadline'] ?? '',
     howToApply: json['howToApply'] ?? '',
+    contactEmail: json['contactEmail'] ?? '',
+    contactPhone: json['contactPhone'] ?? '',
     benefits: json['benefits'] ?? '',
     location: json['location'] ?? '',
     jobType: JobType.fromValue(json['jobType']),
@@ -76,6 +82,8 @@ class Job {
     'experience': experience,
     'deadline': deadline,
     'howToApply': howToApply,
+    'contactEmail': contactEmail,
+    'contactPhone': contactPhone,
     'benefits': benefits,
     'location': location,
     'jobType': jobType?.value,

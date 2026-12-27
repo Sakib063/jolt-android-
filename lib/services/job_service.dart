@@ -13,6 +13,9 @@ class JobService {
     return [for (final job in data) Job.fromJson(job)];
   }
 
+  Future<Job> get(String id) async =>
+      Job.fromJson(await _api.send('GET', '/jobs/$id'));
+
   /// Returns an unsaved draft for the user to review.
   Future<Job> extract(String post) async =>
       Job.fromJson(await _api.send('POST', '/jobs/extract', {'text': post}));

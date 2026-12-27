@@ -53,6 +53,8 @@ void main() {
           'skills': ['React', '.NET'],
         },
       ),
+      'GET /api/jobs/1' => (200, saved.single),
+      'DELETE /api/jobs/1' => (204, null),
       'GET /api/jobs/1/tutorials' => (
         200,
         [
@@ -187,10 +189,50 @@ void main() {
     expect(find.text('React course'), findsOneWidget);
 
     // A search link is offered when there are no videos
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'SQL'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'SQL'));
     await tester.pumpAndSettle();
     expect(find.text('React course'), findsNothing);
     expect(find.text('Find SQL tutorials on YouTube'), findsOneWidget);
+  });
+
+  testWidgets('a job page shows only what the job has', (tester) async {
+    saved.add({
+      '_id': '1',
+      'title': 'Dev',
+      'company': 'Acme',
+      'description': 'Build',
+      'contactPhone': '01700-000000',
+      'status': 1,
+    });
+    await start(tester);
+    await tap(tester, 'Dev');
+    expect(find.text('01700-000000'), findsOneWidget);
+    expect(find.text('Call'), findsOneWidget);
+    expect(find.text('Email'), findsNothing);
+    expect(find.text('Responsibilities'), findsNothing);
+
+    await tap(tester, 'Pending');
+    await tap(tester, 'Round 3');
+    expect(saved.single['status'], 4);
+    expect(find.text('Move to Round 4'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Contact email'), findsNothing);
+    await tap(tester, 'Show 10 empty fields');
+    final email = find.widgetWithText(TextFormField, 'Contact email');
+    await tester.enterText(email, 'not an email');
+    await tap(tester, 'Save');
+    expect(saved.single['contactEmail'], isNull);
+    await tester.enterText(email, 'hr@acme.com');
+    await tap(tester, 'Save');
+    expect(find.text('hr@acme.com'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Delete');
+    expect(find.text('My jobs'), findsOneWidget);
   });
 
   testWidgets('profile can be viewed and updated', (tester) async {

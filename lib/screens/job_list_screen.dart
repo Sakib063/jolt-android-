@@ -11,7 +11,7 @@ import '../widgets/job_card.dart';
 import '../widgets/page_body.dart';
 import '../widgets/stage_summary.dart';
 import 'add_job_screen.dart';
-import 'job_form_screen.dart';
+import 'job_screen.dart';
 import 'profile_screen.dart';
 
 class JobListScreen extends StatefulWidget {
@@ -83,6 +83,16 @@ class _JobListScreenState extends State<JobListScreen> {
       MaterialPageRoute(builder: (_) => screen),
     );
     if (changed == true) await _load();
+  }
+
+  Future<void> _openJob(Job job) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => JobScreen(jobs: widget.jobs, job: job),
+      ),
+    );
+    if (mounted) await _load();
   }
 
   @override
@@ -171,7 +181,7 @@ class _JobListScreenState extends State<JobListScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: JobCard(
             job: job,
-            onTap: () => _open(JobFormScreen(jobs: widget.jobs, job: job)),
+            onTap: () => _openJob(job),
             onMove: (status) => _move(job, status),
           ),
         ),
