@@ -42,49 +42,32 @@ class StatusPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ThemeData(colorScheme: colors, :textTheme) = Theme.of(context);
     final color = colors.forStage(status.stage);
-    final next = status.next;
     return Card(
       color: colors.tintFor(status.stage),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-        child: Column(
-          spacing: 6,
-          children: [
-            StatusTrack(status: status),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: color,
-                    padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => _choose(context),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            spacing: 12,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    status.stage == JobStage.interviews
+                        ? '${status.label} of 4'
+                        : status.label,
+                    style: textTheme.titleLarge?.copyWith(color: color),
                   ),
-                  iconAlignment: IconAlignment.end,
-                  icon: const Icon(Icons.expand_more),
-                  label: Text(
-                    status.label,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  onPressed: () => _choose(context),
-                ),
-                if (next != null)
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                      foregroundColor: color,
-                      backgroundColor: color.withValues(alpha: 0.12),
-                    ),
-                    onPressed: () => onChanged(next),
-                    child: Text('Move to ${next.label}'),
-                  ),
-              ],
-            ),
-          ],
+                  Icon(Icons.expand_more, color: color),
+                ],
+              ),
+              StatusTrack(status: status),
+            ],
+          ),
         ),
       ),
     );

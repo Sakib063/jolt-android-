@@ -6,6 +6,7 @@ import '../services/job_service.dart';
 import '../utils/added_on.dart';
 import '../utils/open_link.dart';
 import '../utils/show_error.dart';
+import '../widgets/fact_grid.dart';
 import '../widgets/info_row.dart';
 import '../widgets/page_body.dart';
 import '../widgets/status_panel.dart';
@@ -87,7 +88,6 @@ class _JobScreenState extends State<JobScreen> {
   Widget build(BuildContext context) {
     final facts = _facts();
     final links = _links();
-    final sections = _sections();
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -104,38 +104,17 @@ class _JobScreenState extends State<JobScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         child: PageBody(
           child: Column(
-            spacing: 14,
+            spacing: 20,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _heading(),
               StatusPanel(status: _job.status, onChanged: _setStatus),
-              if (facts.isNotEmpty || links.isNotEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      children: [
-                        ...facts,
-                        if (facts.isNotEmpty && links.isNotEmpty)
-                          const Divider(indent: 18, endIndent: 18),
-                        ...links,
-                      ],
-                    ),
-                  ),
-                ),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    spacing: 24,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: sections,
-                  ),
-                ),
-              ),
+              if (facts.isNotEmpty) FactGrid(facts: facts),
+              if (links.isNotEmpty) Column(children: links),
+              ..._sections(),
               if (_job.skills.isNotEmpty)
                 TutorialsCard(
                   // Loads again when the skills are edited
@@ -147,77 +126,100 @@ class _JobScreenState extends State<JobScreen> {
           ),
         ),
       ),
+      bottomNavigationBar: _actions(),
     );
   }
+
+  /// The next things to do, within reach of a thumb.
+  Widget? _actions() {
+    final contact = _contact;
+    final next = _job.status.next;
+    if (contact == null && next == null) return null;
+    final colors = Theme.of(context).colorScheme;
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: PageBody(
+        child: Row(
+          spacing: 10,
+          children: [
+            if (contact case (final icon, final label, final url))
+              Expanded(
+                flex: 2,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    foregroundColor: colors.onSurface,
+                    backgroundColor: colors.surfaceContainerHighest,
+                  ),
+                  icon: Icon(icon),
+                  label: Text(label),
+                  onPressed: () => openLink(context, url),
+                ),
+              ),
+            if (next != null)
+              Expanded(
+                flex: 3,
+                child: FilledButton(
+                  onPressed: () => _setStatus(next),
+                  child: Text('Move to ${next.label}'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String get _phoneUrl =>
+      'tel:${_job.contactPhone.replaceAll(RegExp(r'[^0-9+]'), '')}';
+  String get _emailUrl => 'mailto:${_job.contactEmail}';
+
+  /// The quickest way to reach the employer, if the post gave one.
+  (IconData, String, String)? get _contact => _job.contactPhone.isNotEmpty
+      ? (Icons.phone_outlined, 'Call', _phoneUrl)
+      : _job.contactEmail.isNotEmpty
+      ? (Icons.mail_outline, 'Email', _emailUrl)
+      : null;
 
   Widget _heading() {
     final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
     final added = _job.createdAt;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-      child: Column(
-        spacing: 4,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            _job.title,
-            style: textTheme.headlineSmall?.copyWith(
-              fontSize: 26,
-              height: 1.2,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
-            _job.company,
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (added != null)
-            Text(
-              addedOn(added),
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-        ],
-      ),
+    final style = textTheme.bodyLarge?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      spacing: 4,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(_job.title, style: textTheme.headlineLarge),
+        Text(_job.company, style: style),
+        if (added != null) Text(addedOn(added), style: style),
+      ],
     );
   }
 
-  List<Widget> _facts() {
-    final place = [
-      _job.location,
-      _job.jobType?.label ?? '',
-    ].where((part) => part.isNotEmpty).join(' · ');
-    return [
-      for (final (icon, text) in [
-        (Icons.payments_outlined, _job.benefits),
-        (Icons.place_outlined, place),
-        (Icons.work_history_outlined, _job.experience),
-        (Icons.school_outlined, _job.education),
-        (Icons.bolt_outlined, _job.skills.join(', ')),
-        (
-          Icons.event_outlined,
-          _job.deadline.isEmpty ? '' : 'Apply by ${_job.deadline}',
-        ),
-      ])
-        if (text.isNotEmpty) InfoRow(icon: icon, text: text),
-    ];
-  }
+  List<(String, String)> _facts() => [
+    for (final fact in [
+      ('Pay and benefits', _job.benefits),
+      ('Place', _job.location),
+      ('Type', _job.jobType?.label ?? ''),
+      ('Experience', _job.experience),
+      ('Education', _job.education),
+      ('Apply by', _job.deadline),
+      ('Skills', _job.skills.join(', ')),
+    ])
+      if (fact.$2.isNotEmpty) fact,
+  ];
 
   List<Widget> _links() => [
     if (_job.contactPhone.isNotEmpty)
-      _linkRow(
-        Icons.phone_outlined,
-        _job.contactPhone,
-        'Call',
-        'tel:${_job.contactPhone.replaceAll(RegExp(r'[^0-9+]'), '')}',
-      ),
+      _linkRow(Icons.phone_outlined, _job.contactPhone, null, _phoneUrl),
     if (_job.contactEmail.isNotEmpty)
       _linkRow(
         Icons.mail_outline,
         _job.contactEmail,
-        'Email',
-        'mailto:${_job.contactEmail}',
+        // The button at the bottom is for the phone number when there is one
+        _job.contactPhone.isEmpty ? null : 'Email',
+        _emailUrl,
       ),
     if (_job.jobLink.isNotEmpty)
       _linkRow(Icons.link, 'Job post', 'Open', _job.jobLink),
@@ -225,7 +227,7 @@ class _JobScreenState extends State<JobScreen> {
       _linkRow(Icons.link, 'More information', 'Open', _job.additionalLink),
   ];
 
-  Widget _linkRow(IconData icon, String text, String action, String url) =>
+  Widget _linkRow(IconData icon, String text, String? action, String url) =>
       InfoRow(
         icon: icon,
         text: text,

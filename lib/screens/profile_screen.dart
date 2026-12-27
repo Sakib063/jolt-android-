@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
 import '../services/profile_service.dart';
-import '../theme.dart';
 import '../utils/show_error.dart';
+import '../widgets/initial_avatar.dart';
 import '../widgets/page_body.dart';
 import '../widgets/section_card.dart';
 import 'edit_profile_screen.dart';
@@ -116,42 +116,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ];
 
   Widget _header(User user) {
-    final colors = darkTheme.colorScheme;
-    return Card(
-      color: panelColor,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          spacing: 16,
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: colors.primary,
-              child: Text(
-                user.name.characters.take(1).toUpperCase().string,
-                style: TextStyle(
-                  color: colors.onPrimary,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                user.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.onSurface,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-            ),
-          ],
+    final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
+    return Row(
+      spacing: 16,
+      children: [
+        InitialAvatar(name: user.name, color: colorScheme.primary, size: 64),
+        Expanded(
+          child: Text(
+            user.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.titleLarge?.copyWith(fontSize: 32),
+          ),
         ),
-      ),
+      ],
     );
   }
 

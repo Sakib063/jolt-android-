@@ -26,12 +26,7 @@ class SectionCard extends StatelessWidget {
               spacing: 10,
               children: [
                 Icon(icon, size: 22, color: colorScheme.primary),
-                Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                Text(title, style: textTheme.titleMedium),
               ],
             ),
             ...children,

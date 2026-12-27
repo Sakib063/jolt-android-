@@ -45,7 +45,7 @@ class _ScanOverlayState extends State<ScanOverlay>
     final color = Theme.of(context).colorScheme.primary;
     return IgnorePointer(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         child: AlignTransition(
           alignment: _position,
           child: FractionallySizedBox(

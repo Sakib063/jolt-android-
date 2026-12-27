@@ -89,12 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'JOLT',
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
+                              Text('JOLT', style: textTheme.titleLarge),
                               Text(
                                 'Job Opportunity Log & Tracker',
                                 style: textTheme.bodySmall,
@@ -108,10 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       _isNewUser
                           ? 'Start tracking your applications'
                           : 'Know where every application stands',
-                      style: textTheme.headlineLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
+                      style: textTheme.headlineLarge,
                     ),
                     const SizedBox(height: 16),
                     if (_isNewUser) ...[

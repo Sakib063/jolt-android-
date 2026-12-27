@@ -22,6 +22,14 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: Manrope
+    - family: Barlow
       fonts:
-        - asset: assets/fonts/Manrope.ttf
+        - asset: assets/fonts/Barlow-Regular.ttf
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600
+    - family: Barlow Condensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700

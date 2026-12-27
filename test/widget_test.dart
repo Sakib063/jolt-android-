@@ -124,7 +124,7 @@ void main() {
   testWidgets('shows an animation while the post is read', (tester) async {
     extracting = Completer();
     await start(tester);
-    await tap(tester, 'Add job');
+    await tap(tester, 'Paste a job post');
     await tester.enterText(find.byType(TextField), 'We are hiring');
     await tester.pump();
     await tester.tap(find.text('Extract details'));
@@ -140,7 +140,7 @@ void main() {
 
   testWidgets('extracted details can be changed before saving', (tester) async {
     await start(tester);
-    await tap(tester, 'Add job');
+    await tap(tester, 'Paste a job post');
     await tester.enterText(find.byType(TextField), 'We are hiring');
     await tester.pump();
     await tap(tester, 'Extract details');
@@ -164,20 +164,22 @@ void main() {
     expect(saved.single['deadline'], '10 January');
     expect(saved.single['skills'], ['React', '.NET', 'SQL']);
     expect(find.text('Senior Dev'), findsOneWidget);
-    expect(find.text('Dhaka · Hybrid'), findsOneWidget);
 
+    await tap(tester, 'Rejected 0');
+    expect(find.text('Senior Dev'), findsNothing);
+    await tap(tester, 'Pending 1');
+
+    await tap(tester, 'Senior Dev');
+    expect(find.text('Dhaka'), findsOneWidget);
+    expect(find.text('Hybrid'), findsOneWidget);
     await tap(tester, 'Move to Round 1');
     expect(saved.single['status'], 2);
-    await tap(tester, 'Undo');
-    expect(saved.single['status'], 1);
-
-    await tap(tester, 'Rejected');
-    expect(find.text('Senior Dev'), findsNothing);
+    expect(find.text('Round 1 of 4'), findsOneWidget);
   });
 
   testWidgets('manual form checks required fields and links', (tester) async {
     await start(tester);
-    await tap(tester, 'Add job');
+    await tap(tester, 'Paste a job post');
     await tap(tester, 'Fill in manually');
     await tap(tester, 'Save');
     expect(find.text('Required'), findsNWidgets(3));

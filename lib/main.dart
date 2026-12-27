@@ -43,8 +43,7 @@ class JobTrackerApp extends StatelessWidget {
       key: ValueKey(auth.isLoggedIn),
       title: 'JOLT',
       debugShowCheckedModeBanner: false,
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: appTheme,
       home: auth.isLoggedIn
           ? JobListScreen(auth: auth, jobs: jobs, profile: profile)
           : LoginScreen(auth: auth),

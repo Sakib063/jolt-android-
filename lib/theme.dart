@@ -2,65 +2,84 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models/job_enums.dart';
 
-/// Dark in both modes, for the panel at the top of a screen.
-const panelColor = Color(0xFF1A2038);
+const _body = 'Barlow';
+const _heading = 'Barlow Condensed';
+const _amber = Color(0xFFFFC247);
+const _line = Color(0xFF2A3245);
 
-const _font = 'Manrope';
-const _cobalt = Color(0xFF2F55E0);
-
-final lightTheme = _theme(
-  ColorScheme.fromSeed(seedColor: _cobalt).copyWith(
-    primary: _cobalt,
-    surface: const Color(0xFFF1F3F8),
-    surfaceContainerLow: Colors.white,
-    surfaceContainerHighest: const Color(0xFFE2E6F0),
-  ),
-);
-
-final darkTheme = _theme(
+/// The app is dark on every phone, like a departures board.
+final appTheme = _theme(
   ColorScheme.fromSeed(
-    seedColor: _cobalt,
+    seedColor: const Color(0xFF2F55E0),
     brightness: Brightness.dark,
   ).copyWith(
-    primary: const Color(0xFF8FA8FF),
-    onPrimary: const Color(0xFF0A1746),
-    surface: const Color(0xFF0C0E15),
-    surfaceContainerLow: const Color(0xFF171B27),
-    surfaceContainerHighest: const Color(0xFF262C3C),
+    primary: _amber,
+    onPrimary: const Color(0xFF1B1400),
+    surface: const Color(0xFF0F1420),
+    onSurface: const Color(0xFFF3F0E6),
+    onSurfaceVariant: const Color(0xFFA5ADC0),
+    surfaceContainerLow: const Color(0xFF1A2132),
+    surfaceContainerHigh: const Color(0xFF1A2132),
+    surfaceContainerHighest: _line,
+    outlineVariant: _line,
+    inverseSurface: const Color(0xFFF3F0E6),
+    onInverseSurface: const Color(0xFF0F1420),
+    inversePrimary: const Color(0xFF7A4B00),
   ),
 );
 
 ThemeData _theme(ColorScheme colors) {
   final rounded = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(10),
   );
   // An underline border keeps the label inside the filled box
   UnderlineInputBorder border(Color color) => UnderlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(10),
     borderSide: BorderSide(color: color, width: 2),
+  );
+  TextStyle heading(double size, [FontWeight weight = FontWeight.w700]) =>
+      TextStyle(
+        color: colors.onSurface,
+        fontFamily: _heading,
+        fontSize: size,
+        fontWeight: weight,
+        height: 1.1,
+        letterSpacing: 0,
+      );
+  const button = TextStyle(
+    fontFamily: _body,
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
   );
 
   return ThemeData(
     colorScheme: colors,
-    fontFamily: _font,
+    fontFamily: _body,
+    textTheme: TextTheme(
+      headlineLarge: heading(42),
+      titleLarge: heading(26),
+      titleMedium: heading(21, FontWeight.w600),
+      bodyLarge: const TextStyle(fontSize: 17, height: 1.4, letterSpacing: 0),
+      bodyMedium: const TextStyle(fontSize: 15, height: 1.4, letterSpacing: 0),
+    ),
     scaffoldBackgroundColor: colors.surface,
     appBarTheme: AppBarThemeData(
       backgroundColor: colors.surface,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        color: colors.onSurface,
-        fontFamily: _font,
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
-      ),
+      titleTextStyle: heading(26),
     ),
     cardTheme: CardThemeData(
       color: colors.surfaceContainerLow,
       elevation: 0,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    dividerTheme: DividerThemeData(
+      color: colors.outlineVariant,
+      space: 1,
+      thickness: 1,
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
@@ -75,17 +94,14 @@ ThemeData _theme(ColorScheme colors) {
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(54),
         shape: rounded,
-        textStyle: const TextStyle(
-          fontFamily: _font,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-        ),
+        textStyle: button,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
         shape: rounded,
+        textStyle: button,
       ),
     ),
     chipTheme: ChipThemeData(
@@ -94,14 +110,15 @@ ThemeData _theme(ColorScheme colors) {
       side: BorderSide.none,
       showCheckmark: false,
       labelPadding: const EdgeInsets.symmetric(horizontal: 3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       labelStyle: TextStyle(
         color: WidgetStateColor.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? colors.onPrimary
               : colors.onSurface,
         ),
-        fontFamily: _font,
+        fontFamily: _body,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
       ),
     ),
@@ -113,20 +130,13 @@ ThemeData _theme(ColorScheme colors) {
 }
 
 extension StageColors on ColorScheme {
-  Color forStage(JobStage stage) {
-    final isLight = brightness == Brightness.light;
-    return switch (stage) {
-      JobStage.interviews => primary,
-      JobStage.pending =>
-        isLight ? const Color(0xFF9A5B00) : const Color(0xFFFFBE55),
-      JobStage.rejected =>
-        isLight ? const Color(0xFFC2304A) : const Color(0xFFFF8597),
-    };
-  }
+  Color forStage(JobStage stage) => switch (stage) {
+    JobStage.interviews => const Color(0xFF8FA8FF),
+    JobStage.pending => const Color(0xFFFFBE55),
+    JobStage.rejected => const Color(0xFFFF8597),
+  };
 
-  /// A card background carrying a hint of the stage's colour.
-  Color tintFor(JobStage stage) => Color.alphaBlend(
-    forStage(stage).withValues(alpha: 0.09),
-    surfaceContainerLow,
-  );
+  /// A background carrying a hint of the stage's colour.
+  Color tintFor(JobStage stage) =>
+      Color.alphaBlend(forStage(stage).withValues(alpha: 0.16), surface);
 }

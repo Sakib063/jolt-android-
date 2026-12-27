@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Shown while the app starts. Same as the background in lib/theme.dart -->
+    <color name="app_background">#0F1420</color>
     <color name="ic_launcher_background">#1A2038</color>
 </resources>

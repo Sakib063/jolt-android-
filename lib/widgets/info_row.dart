@@ -21,7 +21,7 @@ class InfoRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           spacing: 14,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +33,7 @@ class InfoRow extends StatelessWidget {
                 action!,
                 style: textTheme.bodyLarge?.copyWith(
                   color: colorScheme.primary,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
           ],

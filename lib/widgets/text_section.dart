@@ -26,10 +26,7 @@ class TextSection extends StatelessWidget {
       spacing: 6,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          title,
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
+        Text(title, style: textTheme.titleMedium),
         if (bullets && lines.length > 1)
           for (final line in lines)
             Row(
