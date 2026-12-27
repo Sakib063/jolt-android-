@@ -1,6 +1,6 @@
-# Job Tracker app
+# JOLT app
 
-Android app for the Job Tracker backend.
+Android app for the JOLT backend.
 
     flutter run --dart-define=API_URL=http://10.0.2.2:5000/api
 

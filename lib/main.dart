@@ -41,7 +41,7 @@ class JobTrackerApp extends StatelessWidget {
     builder: (_, _) => MaterialApp(
       // A new key closes every open screen when the user logs in or out
       key: ValueKey(auth.isLoggedIn),
-      title: 'Job Tracker',
+      title: 'JOLT',
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,

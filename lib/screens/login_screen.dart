@@ -85,10 +85,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                           ),
                         ),
-                        Text(
-                          'Job Tracker',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'JOLT',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                'Job Opportunity Log & Tracker',
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
                           ),
                         ),
                       ],
