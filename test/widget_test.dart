@@ -30,6 +30,7 @@ void main() {
   Map<String, dynamic>? profileChange;
   int listStatus = 200;
   Completer<void>? extracting;
+  bool looksLikeJob = true;
 
   Future<http.Response> backend(http.Request request) async {
     final path = '${request.method} ${request.url.path}';
@@ -39,6 +40,9 @@ void main() {
     }
     if (path == 'POST /api/jobs/extract') await extracting?.future;
     final (status, body) = switch (path) {
+      'POST /api/jobs/extract'
+          when !looksLikeJob && jsonDecode(request.body)['check'] == true =>
+        (200, {'isJobPost': false}),
       'GET /api/users/me' || 'PATCH /api/users/me' => (200, user),
       'GET /api/jobs' => (listStatus, saved),
       'POST /api/jobs/extract' => (
@@ -119,6 +123,7 @@ void main() {
     user.addAll({'name': 'Rafi', 'phone': '017', 'email': 'rafi@example.com'});
     listStatus = 200;
     extracting = null;
+    looksLikeJob = true;
   });
 
   testWidgets('shows an animation while the post is read', (tester) async {
@@ -136,6 +141,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ScanOverlay), findsNothing);
     expect(find.text('40k ৳'), findsOneWidget);
+  });
+
+  testWidgets('a post that does not look like a job can still be read', (
+    tester,
+  ) async {
+    looksLikeJob = false;
+    await start(tester);
+    await tester.tap(find.text('Paste a job post'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Happy birthday!');
+    await tester.pump();
+    await tester.tap(find.text('Extract details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Job details'), findsNothing);
+
+    await tester.tap(find.text('Read it anyway'));
+    await tester.pumpAndSettle();
+    expect(find.text('Job details'), findsOneWidget);
   });
 
   testWidgets('extracted details can be changed before saving', (tester) async {

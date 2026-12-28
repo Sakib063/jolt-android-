@@ -22,17 +22,22 @@ class _AddJobScreenState extends State<AddJobScreen> {
   final _post = TextEditingController();
   bool _busy = false;
 
+  /// The text that was not read because it does not look like a job post.
+  String? _skipped;
+
   @override
   void dispose() {
     _post.dispose();
     super.dispose();
   }
 
-  Future<void> _extract() async {
+  Future<void> _extract({bool check = true}) async {
     setState(() => _busy = true);
     Job? draft;
     try {
-      draft = await widget.jobs.extract(_post.text);
+      final text = _post.text;
+      draft = await widget.jobs.extract(text, check: check);
+      _skipped = draft == null ? text : null;
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -79,6 +84,7 @@ class _AddJobScreenState extends State<AddJobScreen> {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 Expanded(child: _postBox(context, post.text.isEmpty)),
+                if (!_busy && _skipped == post.text) ..._skippedNotice(),
                 FilledButton(
                   onPressed: _busy || post.text.trim().isEmpty
                       ? null
@@ -98,6 +104,17 @@ class _AddJobScreenState extends State<AddJobScreen> {
       ),
     ),
   );
+
+  List<Widget> _skippedNotice() => [
+    const Text(
+      'This doesn\u2019t look like a job post, so it wasn\u2019t read. '
+      'Check that you pasted the full text.',
+    ),
+    TextButton(
+      onPressed: () => _extract(check: false),
+      child: const Text('Read it anyway'),
+    ),
+  ];
 
   Widget _postBox(BuildContext context, bool isEmpty) => Stack(
     children: [

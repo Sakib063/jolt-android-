@@ -17,8 +17,15 @@ class JobService {
       Job.fromJson(await _api.send('GET', '/jobs/$id'));
 
   /// Returns an unsaved draft for the user to review.
-  Future<Job> extract(String post) async =>
-      Job.fromJson(await _api.send('POST', '/jobs/extract', {'text': post}));
+  ///
+  /// With [check], the answer is null when the text does not look like a job post.
+  Future<Job?> extract(String post, {required bool check}) async {
+    final data = await _api.send('POST', '/jobs/extract', {
+      'text': post,
+      'check': check,
+    });
+    return data['isJobPost'] == false ? null : Job.fromJson(data);
+  }
 
   Future<List<SkillTutorials>> tutorials(String id) async {
     final data = await _api.send('GET', '/jobs/$id/tutorials') as List;
